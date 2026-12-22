@@ -8,3 +8,16 @@ Thumbs.db
 data/raw/
 outputs/
 *.log
+# Raw datasets
+/raw/*.csv
+
+# DuckDB database
+/data/*.duckdb
+/data/*.duckdb.wal
+
+# Local VS Code settings
+/.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
