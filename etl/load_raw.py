@@ -21,7 +21,10 @@ print(tickets.shape)
 
 
 # Connect to DuckDB 
-with duckdb.connect(str(DB)) as con:
+with duckdb.connect(
+    str(DB),
+    config={"storage_compatibility_version": "v1.5.0"}
+) as con:
     con.register("telco_csv", telco)
     con.register("tickets_csv", tickets)
 
