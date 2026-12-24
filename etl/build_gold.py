@@ -19,3 +19,9 @@ with duckdb.connect(str(DB)) as con:
 print(f"Gold rows: {rows}")
 print(f"Unique customers: {customers}")
 print(f"Unknown tenure group: {unknown}")
+
+if rows == 0 or rows != customers:
+    raise ValueError(f"Gold customer ID check failed: "
+        f"rows={rows}, unique_customers={customers}")
+
+print("PASS: Gold has one row per customer.")
