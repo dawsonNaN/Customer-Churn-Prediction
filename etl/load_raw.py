@@ -43,3 +43,13 @@ with duckdb.connect(str(DB), read_only=True) as con:
 
 print("Telco:", len(telco), "->", n_telco)
 print("Support:", len(tickets), "->", n_tickets)
+
+# Validate Bronze layer row counts
+
+if len(telco) == 0 or len(telco) != n_telco:
+    raise ValueError("Telco Bronze row count mismatch")
+
+if len(tickets) == 0 or len(tickets) != n_tickets:
+    raise ValueError("Support Tickets Bronze row count mismatch")
+
+print("PASS: Bronze row counts match raw data.")
