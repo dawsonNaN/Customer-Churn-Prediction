@@ -42,3 +42,51 @@ SELECT
         ELSE NULL
     END AS churn
 FROM bronze.telco_raw;
+
+
+
+-- ========================================
+-- Support Tickets Silver Layer
+-- ========================================
+
+CREATE OR REPLACE TABLE silver.support_tickets_clean AS
+
+SELECT
+    -- Ticket information
+    NULLIF(TRIM("Ticket ID"), '') AS ticket_id,
+
+    -- Customer information
+    TRY_CAST("Customer Age" AS INTEGER) AS customer_age,
+    NULLIF(TRIM("Customer Gender"), '') AS customer_gender,
+
+    -- Product information
+    NULLIF(TRIM("Product Purchased"), '') AS product_purchased,
+    TRY_CAST("Date of Purchase" AS DATE) AS purchase_date,
+
+    -- Ticket details
+    NULLIF(TRIM("Ticket Type"), '') AS ticket_type,
+    NULLIF(TRIM("Ticket Subject"), '') AS ticket_subject,
+    NULLIF(TRIM("Ticket Description"), '') AS ticket_description,
+    NULLIF(TRIM("Ticket Status"), '') AS ticket_status,
+    NULLIF(TRIM("Resolution"), '') AS resolution,
+    NULLIF(TRIM("Ticket Priority"), '') AS ticket_priority,
+    NULLIF(TRIM("Ticket Channel"), '') AS ticket_channel,
+
+    -- Support timestamps
+    TRY_CAST(
+        NULLIF(TRIM("First Response Time"), '')
+        AS TIMESTAMP
+    ) AS first_response_at,
+
+    TRY_CAST(
+        NULLIF(TRIM("Time to Resolution"), '')
+        AS TIMESTAMP
+    ) AS resolution_at,
+
+    -- Customer satisfaction
+    TRY_CAST(
+        NULLIF(TRIM("Customer Satisfaction Rating"), '')
+        AS INTEGER
+    ) AS satisfaction_rating
+
+FROM bronze.support_tickets_raw;
