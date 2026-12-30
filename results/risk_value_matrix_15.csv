@@ -1,0 +1,5 @@
+top_200,higher_bill,customers,churners,avg_bill,churn_pct
+False,False,501,63,37.81,12.57
+False,True,355,76,91.91,21.41
+True,False,37,23,55.81,62.16
+True,True,163,118,87.02,72.39

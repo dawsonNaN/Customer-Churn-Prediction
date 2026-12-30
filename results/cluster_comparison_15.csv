@@ -1,0 +1,10 @@
+Method,Setting,Groups,Unassigned,Silhouette
+K-Means,k=2,2,0,0.4192
+K-Means,k=3,3,0,0.3982
+K-Means,k=4,4,0,0.4048
+K-Means,k=5,5,0,0.3639
+K-Means,k=6,6,0,0.3693
+DBSCAN,eps=0.30,17,49,0.0556
+DBSCAN,eps=0.40,11,17,0.0637
+DBSCAN,eps=0.50,10,12,0.0631
+DBSCAN,eps=0.60,1,0,
