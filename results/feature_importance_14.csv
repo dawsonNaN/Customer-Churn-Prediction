@@ -1,0 +1,26 @@
+feature,mean_abs_shap
+tenure,0.8269153074784925
+monthly_charges,0.1540932435733609
+total_charges,0.34143313371899203
+senior_citizen,0.05632215679407482
+partner,0.014749110107374433
+dependents,0.07999736139119479
+phone_service,0.07229837042288563
+multiple_lines,0.1329971839194509
+online_security,0.09565904303797682
+online_backup,0.05733871535124631
+device_protection,0.0026147578052477046
+tech_support,0.10605429127772381
+streaming_tv,0.13447179622138838
+streaming_movies,0.12848473936729207
+paperless_billing,0.1962172748049038
+first_year_monthly_contract,0.25199945618291875
+fiber_without_support,0.06249939566005725
+male,0.04332865300115574
+contract_One year,0.21914071955252074
+contract_Two year,0.5099292608513997
+internet_service_Fiber optic,0.3964960817073874
+internet_service_No,0.29938825520109547
+payment_method_Mailed check,0.14849077346253808
+payment_method_Bank transfer (automatic),0.1316811246108334
+payment_method_Credit card (automatic),0.14517264822773362
