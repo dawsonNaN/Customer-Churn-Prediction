@@ -9,17 +9,40 @@ data/raw/
 outputs/
 *.log
 # Raw datasets
-/raw/*.csv
+# Raw data and processed files
+/raw/
+/data/raw/
+/data/processed/
 
-# DuckDB database
-/data/*.duckdb
-/data/*.duckdb.wal
+# DuckDB
+*.duckdb
+*.duckdb.*
 
-# Local VS Code settings
-/.vscode/
+# Local models
+*.pkl
+*.joblib
+*.pickle
+catboost_info/
 
-# Python cache
+# Legacy results
+/results/reported/
+/results/reproduced/
+/outputs/
+
+# Python
 __pycache__/
-*.pyc
-# SQLTools temporary session files
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# VS Code
+.vscode/
 *.session.sql
+
+# System files
+.Rhistory
+.DS_Store
+Thumbs.db
+*.log

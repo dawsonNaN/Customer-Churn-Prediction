@@ -1,125 +1,99 @@
-# Customer Churn Prediction and Retention Analysis
+# Customer churn | Who should get the next 200 calls?
 
-A complete customer analytics project covering exploratory analysis, cleaning, feature engineering, churn modeling, model interpretation, risk scoring, and customer segmentation.
+**The top 200 customers ranked by the model included 132 who churned.** A random list of the same size would include about 53 on average. The ranking identified **2.48 times as many churners** as expected by chance for the same call budget.
 
-The business context is inspired by cloud subscription services such as Microsoft Azure. The analysis uses Telco data as a proxy, together with a separate customer support dataset. These are not actual Azure customer records, and the project does not include an Azure deployment.
+[Final model](notebooks/13_final_model_evaluation.ipynb) · [Test results](results/test_metrics_13.csv) · [Customer segments](notebooks/15_customer_segmentation.ipynb) · [Run the project](#run-the-project)
 
-## Project highlights
+## The retention decision
 
-| Area | Work included |
-| --- | --- |
-| Data exploration | Two English EDA notebooks and a Power BI dashboard. |
-| Data preparation | A consolidated module for cleaning and engineering both datasets. |
-| Baseline models | Logistic Regression and Decision Tree under five imbalance settings. |
-| Advanced models | XGBoost, LightGBM, and CatBoost, Optuna tuning, threshold selection, and probability averaging. |
-| Interpretation | Global and local SHAP, local LIME, and customer risk scorecards. |
-| Segmentation | RFM-inspired value scores, K-Means/DBSCAN comparison, and a nine-cell value/risk matrix. |
-| Reporting | Nine English Markdown reports, with matching PDFs. |
+Suppose a telecom retention team can make 200 calls this week. It needs a short list of customers and a reason to start each conversation. This case study uses historical churn labels to see how well a risk ranking would have targeted that list.
 
-## Main results from the original project
+Of 1,057 customers held out for testing, 281 churned. The choice of contact rule changes how many people the team needs to reach.
 
-The main Telco dataset contains 7,043 customers, including 1,869 churn cases, or about 26.5%. The final supplied matrix has 44 predictors plus the churn target. The separate support dataset has 8,469 tickets without a churn label or a shared Telco customer ID.
+| Contact rule | Calls | Churners identified | Precision | Share of all churners found |
+|---|---:|---:|---:|---:|
+| **Highest 200 scores** | **200** | **132** | **66.0%** | **47.0%** |
+| Score above 0.50 | 459 | 223 | 48.6% | 79.4% |
 
-| Result | Original reported value | Context |
-| --- | --- | --- |
-| Balanced Logistic Regression validation ROC-AUC | 0.7882 | Chinese Week 5 evaluation report; the separate Markdown source gives 0.7907. |
-| CatBoost validation ROC-AUC | 0.7999 | Original Week 6-7 reports; saved model supplied. |
-| CatBoost classification threshold | Approximately 0.64 | Stored in the supplied model bundle. |
-| High-risk customer count | 1,845 | Supplied full-sample Week 7 scorecard. |
-| Selected K-Means setting | k=4; silhouette 0.4569 | Original Week 8 results. |
-| Core high-value K-Means cluster | 1,732 customers; 61.47% of TotalCharges | Observed accumulated spending, not profit. |
-| Top value/risk cells reaching 60%+ | Three groups; 67.59% of TotalCharges | Original Week 8 contribution analysis. |
+A fixed cutoff would require 259 more calls to reach 91 more customers who left. With the assumed limit of 200 calls, the ranked list is feasible but misses 149 churners. The data contain no outreach outcomes, so the number of cancellations a call could prevent remains unknown.
 
-Month-to-month contracts, shorter tenure, lack of technical support, and electronic check payment are associated with higher observed churn. The interpretation and segmentation stages connect those patterns to possible retention priorities. No causal effect of an intervention or realized financial return is claimed.
+## What should the team ask?
 
-![Observed churn by contract](assets/figures/churn_by_contract.png)
+**Start with the first few bills.** Across the full sample, 1,869 of 7,043 customers churned (26.54%). Among customers on month-to-month contracts with up to a year of service and monthly bills of at least $70 but below $100, 557 of 810 churned (68.77%). This group accounted for nearly 30% of all departures.
 
-## Final repository layout
+A separate [segmentation analysis](results/segment_profiles_15.csv) grouped customers by tenure, monthly charges and internet add-ons. In the two higher-bill groups, churn was 47.39% among shorter-tenure customers and 15.45% among longer-tenure customers. The longer-tenure group actually paid more on average.
 
-| Path | Contents |
-| --- | --- |
-| [run_pipeline.py](run_pipeline.py) | One command-line entry point for every stage. |
-| [src](src) | Shared paths/metrics plus preparation, baseline, advanced, interpretation, and segmentation modules. |
-| [notebooks](notebooks) | Three English notebooks for Telco EDA, support EDA, and interpretation. |
-| [data/processed](data/processed) | Supplied Telco working snapshots and a reduced public support table. |
-| [models](models) | Original fitted CatBoost bundle and a readable metadata sidecar. |
-| [reports](reports) | Nine Markdown reports; matching PDFs in reports/pdf. |
-| [results/reported](results/reported) | Original report tables, supplied Week 7 scorecard, and all six Week 8 CSV outputs. |
-| [results/reproduced](results/reproduced) | Separate verification outputs from the final consolidated code. |
-| [assets/figures](assets/figures) | English figures for the reports and project overview. |
-| [dashboards](dashboards) | Original Power BI native file and connection notes. |
-| [docs](docs) | Feature dictionaries, metrics, file map, run notes, and refactoring notes. |
+![Observed churn rates for four customer segments based on tenure, monthly charges and internet add-ons](results/segment_churn_15.png)
 
-Generated working files go under outputs. That folder is ignored by Git. Supplied data and model snapshots are not overwritten by a normal run.
+**Proposed pilot.** Randomly assign eligible new customers near the top of the list to a bill review or usual service. During the review, ask whether the bill matched the quoted price and which add-ons the customer uses. Compare 90-day cancellation rates and cost per additional customer retained before expanding the program.
 
-## What was consolidated
+## Why weighted logistic regression?
 
-The four original Telco/support cleaning and feature scripts are combined in src/prepare_data.py. Shared dataset paths, lifecycle splitting, evaluation metrics, and threshold selection live in src/project_paths.py. Modeling, interpretation, and segmentation remain separate modules because they serve different stages. The final project uses one runner instead of several download-dependent weekly entry scripts.
+The primary selection metric was precision at 200. On validation data, weighted logistic regression found 141 churners in the top 200, ordinary logistic regression found 140 and blending found 136. Blending ranked highest by overall ROC AUC (0.8529). The one-customer lead over ordinary logistic regression was small, and the weighted model offered a straightforward way to explain individual scores.
 
-See [refactoring notes](docs/refactoring_notes.md) for the exact mapping and the small reproducibility changes.
+| Sample | Customers | Use |
+|---|---:|---|
+| Training | 4,930 | Fit preprocessing and models, tune tree models |
+| Validation | 1,056 | Compare rankings under the 200-call limit |
+| Test | 1,057 | Evaluate the chosen model and contact rule |
 
-## Install and run
+The [final model](notebooks/13_final_model_evaluation.ipynb) used 25 predictors and reached **0.8311 test ROC AUC**. Its scores are used for ranking and have not been calibrated as individual probabilities. The split was stratified by churn with seed 42. All three groups came from one snapshot, so a later customer cohort is needed to check performance over time.
 
-Use Python 3.11 or later. From the repository root, create an environment:
+## How the data moves
 
-```bash
-python -m venv .venv
+Python loads the original CSVs into DuckDB and runs the SQL transformations. The customer analysis reads Gold. The separate support analysis reads the cleaned ticket table in Silver. Both use read-only connections.
+
+```mermaid
+flowchart TD
+    A["Telco CSV"] -->|Load as text| B["Bronze · 7,043 customers"]
+    C["Support CSV"] -->|Load as text| D["Bronze · 8,469 tickets"]
+    B -->|Clean fields and charges| E["Silver · customers"]
+    D -->|Parse dates and ratings| F["Silver · tickets"]
+    F -->|Summarize service issues| G["Support analysis · 02"]
+    E -->|Add tenure groups| H["Gold · one row per customer"]
+    H -->|Compare churn rates| I["Customer EDA · 01"]
+    H -->|Prepare features| J["Model comparison · 03–12"]
+    J -->|Evaluate and explain| K["Final model · 13–14"]
+    H -->|Group customers| L["Segmentation · 15"]
+    K -->|Compare risk and billing| L
 ```
 
-Activate it with `.venv\Scripts\Activate.ps1` on Windows PowerShell or `source .venv/bin/activate` on macOS/Linux, then install the core analysis packages:
+| Layer | Checks on the supplied data |
+|---|---|
+| [Bronze](sql/02_bronze_checks.sql) | Both row counts matched the CSVs. Customer and ticket IDs were complete and unique. |
+| [Silver](sql/04_silver_checks.sql) | Row counts were unchanged. All 11 blank total charges belonged to customers with zero tenure and were set to zero. |
+| [Gold](sql/06_gold_checks.sql) | All 7,043 customer IDs matched Silver. No missing or changed churn labels and no unknown tenure groups. |
+
+**Support analysis.** The ticket dataset has no reliable key linking it to the Telco accounts. [Notebook 02](notebooks/02_support_ticket_analysis.ipynb) therefore looks at the support queue independently. It found 692 open critical tickets without a recorded first response. Among the 2,769 tickets with both timestamps, 1,365 showed resolution before first response, so service speed comparisons were excluded.
+
+## Run the project
+
+Use Python 3.11 or 3.12 in a fresh environment. Download the two CSVs and place them in a local `raw/` folder at the project root. The Telco file is a snapshot with no dated observation window. Recorded first responses in the support file span May 31 to June 2, 2023.
+
+| Dataset | Local path | Source key |
+|---|---|---|
+| [Telco Customer Churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) | `raw/WA_Fn-UseC_-Telco-Customer-Churn.csv` | `customerID` |
+| [Customer Support Ticket Dataset](https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset) | `raw/customer_support_tickets.csv` | `Ticket ID` |
+
+From the project root, run the following commands.
 
 ```bash
 python -m pip install -r requirements.txt
+python -c "from pathlib import Path; Path('data').mkdir(exist_ok=True)"
+python etl/run_pipeline.py
+python -m jupyterlab
 ```
 
-These stages use the included local data and supplied risk scorecard. They do not require a new dataset download:
+The [pipeline](etl/run_pipeline.py) creates or refreshes the tables in `data/churn.duckdb`. Disconnect SQLTools before rebuilding if it holds a file lock. In VS Code, open the notebooks with the same Python environment. The numbered SQL checks linked above can also be run separately.
 
-```bash
-python run_pipeline.py prepare
-python run_pipeline.py baseline
-python run_pipeline.py segment
-```
+**Shortest route to the results.** Run Notebook 13, then 14 and 15. They call [Notebook 05](notebooks/05_split_and_scaling.ipynb) automatically. Notebook 13 saves the fitted model locally for the other two notebooks. Rebuild it in the same environment before loading it. Aggregate tables and charts are in [results](results/).
 
-To use the supplied model for SHAP/LIME interpretation, or to retrain the advanced models, install the optional packages:
+| Analysis | Files |
+|---|---|
+| Customer and support exploration | [01](notebooks/01_gold_eda.ipynb) · [02](notebooks/02_support_ticket_analysis.ipynb) |
+| Features, encoding and split | [Feature SQL](sql/07_customer_features.sql) · [03](notebooks/03_feature_engineering.ipynb) · [04](notebooks/04_feature_encoding.ipynb) · [05](notebooks/05_split_and_scaling.ipynb) |
+| Collinearity, feature selection and class imbalance | [06](notebooks/06_multicollinearity.ipynb) · [07](notebooks/07_feature_selection.ipynb) · [08](notebooks/08_class_imbalance.ipynb) |
+| Baselines, boosting, tuning and ensembles | [09](notebooks/09_baseline_models.ipynb) · [10](notebooks/10_advanced_models.ipynb) · [11](notebooks/11_hyperparameter_tuning.ipynb) · [12](notebooks/12_model_ensembles.ipynb) |
+| Final evaluation, interpretation and segmentation | [13](notebooks/13_final_model_evaluation.ipynb) · [14](notebooks/14_model_interpretation.ipynb) · [15](notebooks/15_customer_segmentation.ipynb) |
 
-```bash
-python -m pip install -r requirements-advanced.txt
-python run_pipeline.py interpret
-python run_pipeline.py advanced --trials 10
-```
-
-To run every stage as one connected workflow:
-
-```bash
-python run_pipeline.py all --trials 10
-```
-
-The full workflow uses its newly prepared matrix for modeling, saves newly trained advanced models, explains the newly trained CatBoost specifically, and passes its new scorecard into segmentation. A different model or ensemble can lead the new AUC ranking; the interpretation stage still names CatBoost explicitly rather than treating it as the automatic winner.
-
-Standalone baseline/advanced stages use the supplied matrix by default. Standalone interpret uses the supplied CatBoost model. Standalone segment uses the supplied Week 7 scorecard. Options include --data, --model, --scorecard, --seed, --trials, --output-dir, and --no-lime; see `python run_pipeline.py --help`.
-
-For the notebooks, install `requirements-notebooks.txt` and open JupyterLab from the repository root. The third notebook also needs the advanced requirements. It reuses the interpretation module rather than keeping a second copy of the same analysis logic.
-
-## Read the reports
-
-1. [Business context, data quality, and roadmap](reports/01_business_context_and_data_quality.md)
-2. [Exploratory findings](reports/02_exploratory_findings.md)
-3. [Feature engineering design](reports/03_feature_engineering_design.md)
-4. [Preliminary feature importance](reports/04_preliminary_feature_importance.md)
-5. [Baseline models and evaluation](reports/05_baseline_models_and_evaluation.md)
-6. [Separate baseline source summary](reports/06_baseline_run_summary.md)
-7. [Advanced model evaluation](reports/07_advanced_model_evaluation.md)
-8. [Model interpretation and risk scorecard](reports/08_model_interpretation_and_risk_scorecard.md)
-9. [Customer segmentation and value](reports/09_customer_segmentation_and_value.md)
-
-![Value contribution by risk and value level](assets/figures/week8_value_risk_matrix.png)
-
-## Interpretation limits
-
-Tenure sorting creates a lifecycle split, not a calendar-time forecast. The original matrix was preprocessed before splitting, and the exploratory feature rankings used all labels. Full-sample risk tables include training customers. These choices limit claims about performance on future customers.
-
-The customer value method is RFM-inspired: tenure is not transaction recency, service_count is not purchase frequency, and TotalCharges is spending rather than profit. Support tickets cannot be joined to the Telco customers. Their purchase-to-first-response interval is not a support response-time SLA.
-
-The supplied PKL and historical scorecard do not produce the same risk scores. Standalone segmentation deliberately uses the supplied scorecard to reproduce Week 8; newly computed model scores are stored separately. The supplied reports retain their original scores. Seeded reruns can give different advanced tuning and LIME results, and those outputs are recorded separately. The advanced targets of AUC >= 0.88 and F1 >= 0.80 were not reached in the original reported results.
-
-The Power BI file remains in its original native format, with a few Chinese automatic aggregation labels. It was not opened or refreshed in Power BI Desktop. See [dashboard notes](dashboards/README.md), [data notes](docs/data_notes.md), and [reproduction notes](docs/reproduction_notes.md).
+For a terminal comparison, run `python src/evaluate_baselines.py` or `python src/evaluate_boosting.py` after the database build. Tree model scores may vary slightly across platforms and package versions.
